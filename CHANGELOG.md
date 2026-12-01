@@ -6,6 +6,10 @@ No version below has been published as a GitHub release yet, so entries describe
 
 ## [Unreleased]
 
+### Fixed
+
+- **The shell lint runs the runner image's shellcheck instead of downloading one.**
+
 ### Security
 
 - **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.70.4](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.70.3...v0.70.4).** The release changed `.lokf/scripts/knowledge-sync.sh` here. No plugin change.
