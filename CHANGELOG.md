@@ -12,6 +12,7 @@ No version below has been published as a GitHub release yet, so entries describe
 
 ### Security
 
+- **The lint tools no longer install a minimatch older than 11.0.1 ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)).** typescript-eslint is at 8.74.0, and an override lifts the `eslint-plugin-n` that `@microsoft/eslint-plugin-sdl` pins from 17.10.3 to 17.24.0, which needs no minimatch. No plugin change.
 - **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.70.4](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.70.3...v0.70.4).** The release changed `.lokf/scripts/knowledge-sync.sh` here. No plugin change.
 
 ### Changed
