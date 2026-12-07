@@ -6,11 +6,13 @@ description: Contributors own what they submit, whichever tools helped write it;
 resource: AI_COVENANT.md
 generated:
   by: process:ktl-librarian
-  at: "2026-10-15T23:50:48Z"
+  at: "2026-12-07T16:57:28Z"
 status: draft
 verified:
-- by: process:ktl-librarian
-  at: "2026-10-15T23:50:48Z"
+  - by: process:ktl-librarian
+    at: "2026-10-15T23:50:48Z"
+relatedTo:
+  - https://w3id.org/ktl/registrar/knowledge/playbooks/scheduled-librarian
 ---
 
 # Overview

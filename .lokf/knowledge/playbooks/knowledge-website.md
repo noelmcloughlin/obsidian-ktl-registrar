@@ -19,7 +19,7 @@ dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
 generated:
   by: process:ktl-librarian
-  at: "2026-11-15T03:16:48Z"
+  at: "2026-12-07T16:57:28Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -60,7 +60,7 @@ You need bash, git and uv. The build needs no Node.js. Run these from `website/`
 
 `PORT=1400 scripts/build.sh serve` uses another port.
 
-`build.sh` runs `scripts/prepare.sh` first. `prepare.sh` runs `lokf export` from the sidecar's own environment in `.lokf/`, and writes what Hugo cannot work out for itself into `generated/`, which is never committed. Hugo and Pagefind come from PyPI, at the versions `website/pyproject.toml` names and the hashes `website/uv.lock` holds.
+`build.sh` runs `scripts/prepare.sh` first. `prepare.sh` runs `lokf export` through `scripts/lokf-export.py`, a thin wrapper that reads the bundle with its root `diataxis.md` excluded as a concept, from the sidecar's own environment in `.lokf/`, and writes what Hugo cannot work out for itself into `generated/`, which is never committed. Hugo and Pagefind come from PyPI, at the versions `website/pyproject.toml` names and the hashes `website/uv.lock` holds.
 
 # What to edit
 
@@ -74,7 +74,7 @@ You need bash, git and uv. The build needs no Node.js. Run these from `website/`
 
 # The workflow
 
-`.github/workflows/knowledge-website.yaml` runs on a push to the default branch and on a pull request when either touches `website/`, `ktl-website/`, `.lokf/`, `knowledge_bundle/`, the README, `docs/`, `.assets/`, `CHANGELOG.md`, `.linkml/`, a schema under `src/*/schema/`, the workflow itself or `knowledge-federation.yaml`. It also runs on Mondays at 05:23 UTC and on demand. It has two jobs, split for least privilege:
+`.github/workflows/knowledge-website.yaml` runs on a push to the default branch and on a pull request when either touches `website/`, `ktl-website/`, `.lokf/`, `knowledge_bundle/`, the README, `SPEC.md`, `docs/`, `.assets/`, `CHANGELOG.md`, `.linkml/`, a schema under `src/*/schema/`, the workflow itself or `knowledge-federation.yaml`. A root `SPEC.md`, when the repository has one, becomes the specification's page; this repository currently has none. It also runs on Mondays at 05:23 UTC and on demand. It has two jobs, split for least privilege:
 
 - `build` runs under a read-only token. It runs `website/scripts/build.sh`, which runs `prepare.sh`, then Hugo and Pagefind, then cleans the raw HTML and checks the links. It uploads `website/dist` as the Pages artifact. A pull request gets the same build and link check, and no deployment.
 

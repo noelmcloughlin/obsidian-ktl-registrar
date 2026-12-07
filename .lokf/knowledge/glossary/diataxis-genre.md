@@ -12,7 +12,7 @@ generated:
 description: The optional Diátaxis genre facet (tutorial, how-to, reference or explanation) that tags how a concept's prose serves the reader; the plugin warns on a value outside the list.
 verified:
   - by: process:ktl-librarian
-    at: "2026-11-02T13:09:37Z"
+    at: "2026-12-07T16:57:28Z"
 ---
 
 # Overview

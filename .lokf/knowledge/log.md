@@ -1,5 +1,22 @@
 # Change Log
 
+## 2026-12-07
+
+* **Changed**: No telemetry's README quote now matches `README.md`'s current wording, which leads with 'no configuration.'
+* **Changed**: Commands and settings now says the Diátaxis map command builds `diataxis.md` at the bundle root, and names the three reserved file names `docs/using.md` lists.
+* **Changed**: A question flags that docs/using.md's settings-group order disagrees with src/settings.ts's real order.
+* **Changed**: Contributing now describes the `ktl==` pin in `.lokf/pyproject.toml` and `uvx ktl skills install`, replacing the retired `TRUST_LADDER_SKILLS_REF`/`TRUST_LADDER_SKILLS_SHA` pair; the sync pull request is daily, its changelog heading is `### Changed`, and the held workflow changes have no automatic second-commit path, matching the current `knowledge-sync.yaml`. It now also references the code of conduct and the AI covenant it already pointed readers to in prose.
+* **Changed**: A question flags CONTRIBUTING.md's stale 'weekly' wording against the workflow's daily schedule.
+* **Changed**: A question flags SECURITY.md's stale knowledge-sync.yaml row against the workflow's current three jobs.
+* **Changed**: Knowledge registrar gate now says lokf-check-refs also runs --check-excerpts and, where uv.lock pins pyshacl, --shacl; its description matches SECURITY.md's 'while it stands... as committer' wording for a human: confirmation.
+* **Rewrite**: Scheduled librarian now describes the workflow's fourth job, apply, which runs the pen and validation on a runner the agent never shared, separately from the agent's own refresh job; the skill-install step now pulls ktl-librarian from the ktl package .lokf/pyproject.toml pins, not a TRUST_LADDER_SKILLS_REF/SHA pair; and the wrapper's git-state guard now also covers .git/info.
+* **Changed**: AI covenant now carries a typed relation to Scheduled Librarian, the workflow its Repository-Owned Agent Automation section already named in prose.
+* **Changed**: Quality gates now says lint-scripts runs the runner's own shellcheck, no third-party action, and names Dependabot's grouped github-actions bumps and its fourth, monthly .release/ ecosystem.
+* **Changed**: Knowledge website now says prepare.sh runs lokf export through the lokf-export.py wrapper that excludes the root diataxis.md, and that the workflow also triggers on a root SPEC.md, which this repository does not yet have.
+* **Changed**: LOKF Toolkit now gives the lokf[build,shacl]>=0.10.0 floor pyproject.toml declares, names the pyshacl-backed --shacl check, and says the website's export runs through the lokf-export.py wrapper.
+* **Changed**: Validator Engine now says diataxis.md is reserved only at the bundle root, not in a subfolder, since isReserved took a root argument.
+* **Changed**: Knowledge sources now accounts for the coverage sweep's eight newly tracked files: codeql.yml and scorecard.yml and the .release/ npm tools left out on purpose, four more website/scripts/ files folded into the existing website bullet, and the knowledge-sync.yaml gap note corrected now that playbooks/contributing.md carries it as a source.
+
 ## 2026-11-15
 
 * **Changed**: the concepts that cite the knowledge website describe the Hugo site that replaced the Astro one.

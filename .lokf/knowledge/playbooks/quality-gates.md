@@ -8,7 +8,7 @@ dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/obsidian-plugin-guidelines
 generated:
   by: process:ktl-librarian
-  at: "2026-11-15T03:16:48Z"
+  at: "2026-12-07T16:57:28Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-11-09T13:38:39Z"
@@ -27,7 +27,7 @@ It runs on a push to `main`, on every pull request against any branch, on a Mond
 
 # The three jobs
 
-- `lint-scripts` runs ShellCheck over the whole repository.
+- `lint-scripts` runs the runner image's own `shellcheck` (no third-party action) over every tracked `.sh`, `.bash`, `.ksh` or `.shlib` file, and over any extension-less tracked executable whose first line names a shell.
 
 - `lint-workflows` runs `actionlint` over the workflows, with `-ignore copilot-requests` because actionlint 1.7.12 predates the `copilot-requests` scope that `knowledge-librarian.yaml` requests. A second step fails the job when any `uses:` line is not pinned to a 40-character commit SHA or an image digest, since actionlint checks syntax and not pinning.
 
@@ -48,4 +48,4 @@ It runs on a push to `main`, on every pull request against any branch, on a Mond
 
 # Dependabot
 
-`.github/dependabot.yml` opens weekly updates for three ecosystems. `github-actions` bumps the pinned SHAs in every workflow, since actionlint catches syntax drift and not staleness. `npm` groups the plugin's devDependencies into one pull request, because none of them is bundled into `main.js`, and holds back major bumps of `typescript`, `eslint` and `@eslint/js`. `uv` updates the `.lokf/` sidecar's `lokf` toolkit separately, because a major bump there can need concept frontmatter changes.
+`.github/dependabot.yml` opens weekly updates for three ecosystems, plus a fourth, monthly update for the release job's own npm tooling under `.release/`. `github-actions` bumps the pinned SHAs in every workflow, grouped into one pull request so CodeQL's actions move together, since actionlint catches syntax drift and not staleness. `npm` groups the plugin's devDependencies into one pull request, because none of them is bundled into `main.js`, and holds back major bumps of `typescript`, `eslint` and `@eslint/js`. `uv` updates the `.lokf/` sidecar's `lokf` toolkit separately, because a major bump there can need concept frontmatter changes. The fourth, `release-tools`, updates `.release/package-lock.json`, kept outside `.github/` so Dependabot's main run touches only workflows.
