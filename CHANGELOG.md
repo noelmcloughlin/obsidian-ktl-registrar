@@ -18,6 +18,7 @@ No version below has been published as a GitHub release yet, so entries describe
 ### Changed
 
 - **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.71.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.70.4...v0.71.0).** The release changed `.github/workflows/knowledge-registrar.yaml`, `.github/workflows/knowledge-librarian.yaml`, `.github/workflows/knowledge-release.yaml`, `.github/workflows/knowledge-sync.yaml`, `.lokf/scripts/knowledge-conventions.sh`, `website/pyproject.toml` and `website/uv.lock` here. The sync also wrote the template over a local edit of `.github/workflows/knowledge-website.yaml`. No plugin change.
+- **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.73.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.71.0...v0.73.0), which mends the failing daily sync and brings the new website style.**
 
 ## [1.8.10] - 2026-11-19
 
