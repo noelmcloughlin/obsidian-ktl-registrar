@@ -64,7 +64,6 @@ A `generated` block with no `by` and a `sources` entry with no `resource` are er
 
 `implicitBundleRoots(rootIndexHasHeader, visibleBundleIndexExists, treatVaultRootAsBundle)` is the pure decision behind bundle-root detection. A header wins over a `knowledge_bundle` folder, and the folder wins over the break-glass setting. With all three false it returns an empty list, meaning a vault with no bundle, and `resolveBundleRoot` then resolves every path to `null`.
 
-
 `isReserved(path, root)` treats `index.md` and `log.md` as reserved in every folder, but `diataxis.md` only at the bundle root, where `writeDiataxisMap` generates it; a `diataxis.md` nested in a subfolder is an ordinary concept candidate, not a reserved file.
 
 # Relation to the LOKF toolkit

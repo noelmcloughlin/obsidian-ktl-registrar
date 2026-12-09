@@ -41,7 +41,6 @@ Each row names the files a concept is derived from, the concepts they feed, and 
 
 - `.assets/*.svg` holds the logo and the pictures in `docs/architecture.md`, which carry no claim of their own.
 
-
 - `.github/workflows/codeql.yml` and `.github/workflows/scorecard.yml` run GitHub's CodeQL and the OpenSSF Scorecard; each writes only to code scanning alerts or, for Scorecard, the README's badge. `SECURITY.md`'s surface table already names both, and neither states a claim this bundle derives a concept from.
 
 - `.release/package.json` and `.release/package-lock.json` pin the release job's own npm tools (`semantic-release` and its plugins), which `.github/workflows/semantic-release.yml` installs; [Releasing](releasing.md) already describes what they do, kept outside the root `package.json` so Dependabot can bump them on a schedule of their own.
