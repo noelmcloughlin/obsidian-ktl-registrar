@@ -6,7 +6,7 @@ description: "How to set up KTL Registrar for development, how src/ splits into 
 resource: CONTRIBUTING.md
 generated:
   by: process:ktl-librarian
-  at: "2026-11-15T03:16:48Z"
+  at: "2026-12-07T16:57:28Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-11-09T13:38:39Z"
@@ -22,6 +22,9 @@ sources:
   - resource: package.json
     title: the npm scripts the checklist runs and names
 status: draft
+references:
+  - https://w3id.org/ktl/registrar/knowledge/policies/code-of-conduct
+  - https://w3id.org/ktl/registrar/knowledge/policies/ai-covenant
 ---
 
 # Overview
@@ -36,7 +39,7 @@ Node 20 or later is required, and CI builds on 20, 22 and 24. A contributor clon
 
 `overrides` in `package.json` points `@codemirror/state` and `@codemirror/view` at this project's own spec (`$@codemirror/state`), because `obsidian` peer-depends on exact versions of both that no bump can satisfy. Keep that reference form, since a pinned range there drifts from the dependency it overrides.
 
-This repository's own `.lokf/` bundle is maintained with knowledge-trust-ladder, which nothing in the plugin depends on. CI installs the librarian at run time, at the release that `TRUST_LADDER_SKILLS_REF` names in `knowledge-librarian.yaml`. Skills are never committed: `.agents/`, `.claude/` and `skills-lock.json` are git-ignored.
+This repository's own `.lokf/` bundle is maintained with knowledge-trust-ladder, which nothing in the plugin depends on. CI installs the librarian at run time from the `ktl` package that `.lokf/pyproject.toml` pins; to edit the bundle locally, install `ktl-librarian` and `ktl-curator` with `uvx ktl skills install`. Skills are never committed: `.agents/`, `.claude/` and `skills-lock.json` are git-ignored.
 
 # Layout
 
@@ -57,7 +60,7 @@ This repository's own `.lokf/` bundle is maintained with knowledge-trust-ladder,
 
 - Regenerate `src/lokf-vocab.json` with `npm run build-vocab` only when bumping the sidecar's pinned `lokf`. It is built from the schema that `lokf` includes (`.lokf/uv.lock`, which needs `uv`) and kept identical to KTL Curator's.
 
-- The skills pin moves with the sidecar copies: each week `knowledge-sync.yaml` opens one pull request that moves `TRUST_LADDER_SKILLS_REF` and `TRUST_LADDER_SKILLS_SHA` to the newest release and copies every template that release lists over the copy here. To move sooner, run `.lokf/scripts/knowledge-sync.sh --branch <tag>`. Never move the pin alone: the install step installs nothing when the two disagree.
+- The ktl pin and the sidecar copies move together: each day `knowledge-sync.yaml` opens one pull request that moves the `ktl==` pin in `.lokf/pyproject.toml` to the newest release and copies every template that release lists over the copy here. To move sooner, run `.lokf/scripts/knowledge-sync.sh --pr <tag>`. Never move the pin alone: the install step installs nothing when the two disagree.
 
 - Give the pull request title a releasing type (`feat:`, `fix:`, `security:`) when the commits would release, because a squash merge takes its subject from the title and the `plan` job refuses a mismatch.
 
@@ -70,10 +73,15 @@ Dependabot bumps the pinned action SHAs and the npm devDependencies, and skips m
 - It reads `knowledge-sync.manifest` out of the release tag, never from a working tree, so the release itself lists the templates.
 - It copies each listed template that this repository already carries over its copy. It adds a missing one only when ktl-sidecar installs that template on every host, or when a file here needs it.
 - Because `website/site.toml` is here, it also copies the ktl-website templates over `website/` and `.github/workflows/knowledge-website.yaml`, and adds a site template that is missing. It leaves out `site.toml`, `README.md` and `assets/css/custom.css`, which this repository owns.
-- It moves `TRUST_LADDER_SKILLS_REF` and `TRUST_LADDER_SKILLS_SHA` to the tag and the commit that tag names, and writes the changelog entry under `## [Unreleased]` and `### Security`.
+- It moves the `ktl==` pin in `.lokf/pyproject.toml` to the tag's version, and writes the changelog entry under `## [Unreleased]` and `### Changed`.
 
-The weekly pull request changes no workflow but the pin. The workflow holds the other workflow changes back for a person to apply from the run, or pushes them as a second commit once a reviewer of the Environment that `KNOWLEDGE_SYNC_REVIEW_ENVIRONMENT` names approves.
+The daily pull request changes no workflow but the pin. The workflow holds any other workflow change back, attached to the run for a person to apply by hand; there is no automatic second-commit path.
 
 # Releasing
 
 `CONTRIBUTING.md` summarises the release flow and links to knowledge-trust-ladder's [docs/releasing.md](https://w3id.org/ktl/docs/releasing/) for the whole pipeline. [Releasing](releasing.md) describes it from this repository's workflows.
+
+## Open questions
+
+- 2026-12-07, process:ktl-librarian: CONTRIBUTING.md's own pin-move bullet still says the sync pull request is weekly, but `.github/workflows/knowledge-sync.yaml`'s cron now runs each day (`10 4 * * *`, changed so a release reaches this host within a day); CONTRIBUTING.md wants fixing to match.
+- 2026-12-07, process:ktl-librarian: SECURITY.md's `knowledge-sync.yaml` surface-table row still names a `push-workflows` job holding `KNOWLEDGE_SYNC_TOKEN` and a `knowledge-sync-review` reviewer gate; the workflow has neither any more, now that held workflow changes are just an artifact attached to the run for a person to apply by hand. SECURITY.md wants updating to match.

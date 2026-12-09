@@ -2,7 +2,7 @@
 type: Playbook
 id: https://w3id.org/ktl/registrar/knowledge/playbooks/scheduled-librarian
 title: Scheduled Librarian
-description: "The knowledge-librarian.yaml workflow: three jobs split by privilege, so the agent proposes bundle changes as a patch under a read-only token and only a job that runs no agent pushes the branch and opens the review pull request; how it is switched on, when a scheduled week runs no agent, and the checks publish makes."
+description: "The knowledge-librarian.yaml workflow: four jobs split by privilege, so the agent proposes bundle changes as a patch under a read-only token, a separate read-only job applies and validates that patch on a runner the agent never shared, and only a job that runs no agent pushes the branch and opens the review pull request; how it is switched on, when a scheduled week runs no agent, and the checks apply and publish make."
 resource: .github/workflows/knowledge-librarian.yaml
 dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
@@ -10,7 +10,7 @@ relatedTo:
   - https://w3id.org/ktl/registrar/knowledge/playbooks/knowledge-registrar-gate
 generated:
   by: process:ktl-librarian
-  at: "2026-10-27T01:14:26Z"
+  at: "2026-12-07T16:57:28Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -24,15 +24,17 @@ sources:
 
 # Overview
 
-`.github/workflows/knowledge-librarian.yaml` runs the `ktl-librarian` skill on a schedule (Mondays 05:00 UTC) and on demand, to keep `.lokf/knowledge/` in step with the repository. It opens a review pull request with whatever changed. It never pushes to the default branch and never auto-merges, opens no pull request when nothing changed, and is inert until the `KNOWLEDGE_LIBRARIAN_ENABLED` repository variable is `true`. It is a copy of the `ktl-sidecar` template, and `SECURITY.md` says the copy differs from the template only in the pin it names: `TRUST_LADDER_SKILLS_REF`, with the commit that tag names in `TRUST_LADDER_SKILLS_SHA`. The install step installs nothing when the tag no longer names that commit.
+`.github/workflows/knowledge-librarian.yaml` runs the `ktl-librarian` skill on a schedule (Mondays 05:00 UTC) and on demand, to keep `.lokf/knowledge/` in step with the repository. It opens a review pull request with whatever changed. It never pushes to the default branch and never auto-merges, opens no pull request when nothing changed, and is inert until the `KNOWLEDGE_LIBRARIAN_ENABLED` repository variable is `true`. It is a copy of the `ktl-sidecar` template. The skill itself is installed fresh on every run, with `ktl skills install --dest .agents/skills --skill ktl-librarian`, from the `ktl` package that `.lokf/pyproject.toml` pins and `.lokf/uv.lock` holds by hash; the install step fails the run when the pin is missing or the lock holds no `ktl` command.
 
-# Three jobs, split by privilege
+# Four jobs, split by privilege
 
 - `earlier` reads the pull requests this workflow opened before, under a token that can read pull requests and nothing else, and runs no agent. A scheduled run opens no second pull request while one is still open, and does not propose again what a person declined by closing one without merging, until the source moves or a reader asks again. A run a person starts does neither.
 
-- `refresh` runs the agent, which is third-party code, under `contents: read` with `persist-credentials: false`, so no git credential is on disk while it runs. The agent writes one file, `.lokf/patch.yaml`, which the wrapper applies with `knowledge-apply.sh`. The job validates the result and hands the change to `publish` as a patch artifact.
+- `refresh` runs the agent, which is third-party code, under `contents: read` with `persist-credentials: false`, so no git credential is on disk while it runs. The agent writes one file, `.lokf/patch.yaml`, and the job hands on that file as the agent wrote it, and nothing made from it, as the `librarian-patch-file` artifact.
 
-- `publish` runs no agent code and is the only job that holds `contents: write` and `pull-requests: write`. It applies the patch to a clean checkout, pushes the branch and opens the pull request.
+- `apply`, on a runner the agent never shared, applies that file fresh with the default branch's own pen and toolkit, runs `lokf validate --check-refs` and `knowledge-conventions.sh --strict`, and packages the resulting bundle diff as the `librarian-bundle-patch` artifact for `publish`.
+
+- `publish` runs no agent code and is the only job that holds `contents: write` and `pull-requests: write`. It applies that patch to a clean checkout of its own, pushes the branch and opens the pull request.
 
 # When the agent runs
 
@@ -40,11 +42,11 @@ The workflow reads `AGENT_CLI` from a repository variable or, as a fallback, a s
 
 # Checks on the agent's write scope
 
-`.lokf/scripts/knowledge-librarian.sh` is the fixed wrapper the workflow runs, never a variable's content as a shell command. It splits `AGENT_CLI` into an argument array with `read -r -a`, so shell metacharacters in it are inert. The agent call and the post-run check that it wrote nothing but `.lokf/patch.yaml` live inside `main()`, which the script calls only from its last line. The wrapper snapshots `.git/config` and `.git/hooks` before the agent runs and restores both from an EXIT trap, so a changed `core.fsmonitor` or `core.hooksPath` cannot defeat a later check.
+`.lokf/scripts/knowledge-librarian.sh` is the fixed wrapper the `refresh` job runs, never a variable's content as a shell command. It splits `AGENT_CLI` into an argument array with `read -r -a`, so shell metacharacters in it are inert. Before the agent runs, it copies the pen and the provenance gate (`knowledge-apply.sh`, `knowledge-apply.py`, `knowledge-provenance.sh`) out of `HEAD` and keeps their digests in memory, so a script the agent rewrote cannot check its own work; it also records `HEAD` and every file's skip-worktree or assume-unchanged flag, and refuses a run that moved either. The agent call and the post-run check that it wrote nothing but `.lokf/patch.yaml` live inside `main()`, which the script calls only from its last line. The wrapper snapshots `.git/config`, `.git/hooks` and `.git/info` before the agent runs and restores all three from an EXIT trap, so a changed `core.fsmonitor` or `core.hooksPath`, or a rule added to `.git/info/exclude` to hide a write, cannot defeat a later check.
 
 While the agent runs, the wrapper exports `KNOWLEDGE_PEN_DRY_RUN_ONLY=1`. The pen then refuses any call but `--dry-run` and leaves `.lokf/patch.yaml` in place for the wrapper to apply. This guards against an agent that calls the pen itself: without the flag, the pen would apply the patch and delete the file, leaving the checks below nothing to re-derive the allow-list from.
 
-The `refresh` job's "Enforce the agent's write scope" step repeats the boundary check in YAML. The check that matters is `publish`'s, on a checkout that never shared a workspace with the agent. It re-derives the allow-list (`.lokf/knowledge/`, `knowledge_bundle/`, `.lokf/feedback.md` and `.lokf/questions.md`) from the patch's own `git apply --numstat` output, refuses a patch that adds a `by: human:` line, and after applying runs `knowledge-provenance.sh --unattended` to refuse a change to any person's event or note.
+The `refresh` job's "Enforce the agent's write scope" step repeats the boundary check in YAML, and `apply` runs the pen for real, validates the result and hands `publish` the bundle diff. The check that matters is `publish`'s, on a checkout that never shared a workspace with the agent. It re-derives the allow-list (`.lokf/knowledge/`, `knowledge_bundle/`, `.lokf/feedback.md` and `.lokf/questions.md`) from the patch's own `git apply --numstat` output, refuses a patch that adds a `by: human:` line, and after applying runs `knowledge-provenance.sh --unattended` to refuse a change to any person's event or note.
 
 # The registrar gate does not run on this pull request
 

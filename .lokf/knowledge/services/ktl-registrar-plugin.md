@@ -6,17 +6,17 @@ description: "The plugin lifecycle in src/main.ts: fifteen commands, the status 
 documentation: https://github.com/noelmcloughlin/obsidian-ktl-registrar#readme
 resource: src/main.ts
 dependsOn:
-- https://w3id.org/ktl/registrar/knowledge/services/validator-engine
-- https://w3id.org/ktl/registrar/knowledge/services/report-view
-- https://w3id.org/ktl/registrar/knowledge/services/settings-tab
+  - https://w3id.org/ktl/registrar/knowledge/services/validator-engine
+  - https://w3id.org/ktl/registrar/knowledge/services/report-view
+  - https://w3id.org/ktl/registrar/knowledge/services/settings-tab
 about:
-- https://w3id.org/ktl/registrar/knowledge/references/commands-and-settings
+  - https://w3id.org/ktl/registrar/knowledge/references/commands-and-settings
 generated:
   by: process:ktl-librarian
   at: "2026-10-15T23:50:48Z"
 verified:
-- by: process:ktl-librarian
-  at: "2026-10-15T23:50:48Z"
+  - by: process:ktl-librarian
+    at: "2026-12-07T16:57:28Z"
 ---
 
 # Overview

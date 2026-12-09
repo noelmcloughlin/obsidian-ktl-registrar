@@ -12,7 +12,7 @@ relatedTo:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
 generated:
   by: process:ktl-librarian
-  at: "2026-10-29T02:09:46Z"
+  at: "2026-12-07T16:57:28Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-10-15T23:50:48Z"
@@ -63,6 +63,8 @@ A `generated` block with no `by` and a `sources` entry with no `resource` are er
 `excludeFolders` accepts the same spellings a bundle-root folder does (a leading or trailing slash, surrounding whitespace, a `./` prefix) through the same normalizer. The `base_iri` authority-denylist check compares the URL's `hostname`, not `host`, so a denylisted domain on a non-default port cannot slip past it.
 
 `implicitBundleRoots(rootIndexHasHeader, visibleBundleIndexExists, treatVaultRootAsBundle)` is the pure decision behind bundle-root detection. A header wins over a `knowledge_bundle` folder, and the folder wins over the break-glass setting. With all three false it returns an empty list, meaning a vault with no bundle, and `resolveBundleRoot` then resolves every path to `null`.
+
+`isReserved(path, root)` treats `index.md` and `log.md` as reserved in every folder, but `diataxis.md` only at the bundle root, where `writeDiataxisMap` generates it; a `diataxis.md` nested in a subfolder is an ordinary concept candidate, not a reserved file.
 
 # Relation to the LOKF toolkit
 

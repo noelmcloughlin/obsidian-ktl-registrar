@@ -2,7 +2,7 @@
 type: Playbook
 id: https://w3id.org/ktl/registrar/knowledge/playbooks/knowledge-registrar-gate
 title: Knowledge registrar gate
-description: "The knowledge-registrar.yaml workflow: it validates the bundle and its relation targets and checks the sidecar conventions on every pull request that touches the bundle, and ties every human: confirmation a change adds, alters or removes to that person's approving review or verified signature, with an environment reviewer's attestation as the fallback."
+description: "The knowledge-registrar.yaml workflow: it validates the bundle and its relation targets and checks the sidecar conventions on every pull request that touches the bundle, and ties every human: confirmation a change adds, alters or removes to that person's approving review while it stands, or their verified signature as committer on the commit, with an environment reviewer's attestation as the fallback."
 genre: how-to
 resource: .github/workflows/knowledge-registrar.yaml
 sources:
@@ -16,7 +16,7 @@ dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
 generated:
   by: process:ktl-librarian
-  at: "2026-11-12T14:50:51Z"
+  at: "2026-12-07T16:57:28Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -31,7 +31,7 @@ The workflow runs on a pull request that touches `.lokf/**`, `knowledge_bundle/*
 
 # validate: "Validate the LOKF bundle"
 
-The job runs `uv sync --locked` in `.lokf/`, so it installs exactly what `.lokf/uv.lock` names and fails when the lock is missing or behind `pyproject.toml`. It then runs the justfile's `lokf-check-refs` recipe: since `.lokf/uv.lock` pins `rust-just`, the step runs it with `uv run --locked just`, the same copy the earlier `uv sync --locked` installed, and falls back to `uvx --from rust-just==1.47.0 just` on a host whose lock does not pin it. That recipe runs `lokf validate --check-refs`, which validates against the schema and resolves every typed-relation target in the bundle's own namespace, and it passes the domain vocabulary when the justfile's `schema` line names one. Last, the job runs `bash scripts/knowledge-conventions.sh knowledge` for the conventions `lokf validate` cannot see, because the toolkit reads a body as an opaque string and never opens `log.md`. On a pull request the script also gets `--since` the merge base, so its rule 14 reads each commit.
+The job runs `uv sync --locked` in `.lokf/`, so it installs exactly what `.lokf/uv.lock` names and fails when the lock is missing or behind `pyproject.toml`. It then runs the justfile's `lokf-check-refs` recipe: since `.lokf/uv.lock` pins `rust-just`, the step runs it with `uv run --locked just`, the same copy the earlier `uv sync --locked` installed, and falls back to `uvx --from rust-just==1.47.0 just` on a host whose lock does not pin it. That recipe runs `lokf validate --check-refs --check-excerpts`, plus `--shacl` when `.lokf/uv.lock` holds `pyshacl` (lokf's shacl extra): it validates against the schema, resolves every typed-relation target in the bundle's own namespace, matches each local `sources[].excerpt` against its file, and, where the extra is installed, checks the projected graph against LOKF's SHACL shapes. It passes the domain vocabulary when the justfile's `schema` line names one, and prints a warning instead of failing when `pyshacl` is absent. Last, the job runs `bash scripts/knowledge-conventions.sh knowledge` for the conventions `lokf validate` cannot see, because the toolkit reads a body as an opaque string and never opens `log.md`. On a pull request the script also gets `--since` the merge base, so its rule 14 reads each commit.
 
 # provenance: "Check new human confirmations"
 
