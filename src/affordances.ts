@@ -116,16 +116,12 @@ export function applyConceptBlock(doc: string, links: RelatedLink[], genre: stri
 
 
 /** What the map's frontmatter records about itself. The map is written into
- *  the bundle, so it has to be a record the registrar accepts: `lokf validate`
- *  aborts a whole run on a Markdown file with no frontmatter, and OKF requires
- *  a `type`. It is therefore a `Document` with a minted `id`, and carries
- *  `generated` provenance naming this plugin as the `<producer>/<version>`
- *  actor (OKF §7) - so a curator can see at a glance that no person wrote it,
- *  and both plugins still treat it as reserved rather than as a concept to
- *  curate. */
+ *  the bundle and is not a concept, so it carries no `type`: lokf and OKF 0.3
+ *  read a Markdown file with no `type` as no concept and leave it out of the
+ *  graph. It keeps a title, a description and `generated` provenance naming
+ *  this plugin as the `<producer>/<version>` actor (OKF §7), so a curator can
+ *  see at a glance that no person wrote it. */
 export interface DiataxisHeader {
-  /** `base_iri` + "diataxis", or null when the bundle has no usable base_iri. */
-  id: string | null;
   /** OKF §7 producer actor, e.g. "ktl-registrar/1.5.0". */
   generatedBy: string;
   /** ISO-8601 timestamp of this (re)generation. */
@@ -139,19 +135,31 @@ const DIATAXIS_DESCRIPTION =
 /** The frontmatter block for a map this plugin creates. Plain scalars only, so
  *  no YAML quoting is needed except around the timestamp. */
 export function diataxisFrontmatter(header: DiataxisHeader): string {
-  const lines = ["---", "type: Document"];
-  if (header.id) lines.push(`id: ${header.id}`);
-  lines.push(
+  const lines = [
+    "---",
     `title: ${DIATAXIS_TITLE}`,
     `description: ${DIATAXIS_DESCRIPTION}`,
-    "genre: reference",
     "generated:",
     `  by: ${header.generatedBy}`,
     `  at: "${header.generatedAt}"`,
     "---",
-    ""
-  );
+    "",
+  ];
   return lines.join("\n");
+}
+
+/** Take the keys of a concept out of a map whose frontmatter this plugin
+ *  wrote (recognised by its own `ktl-registrar/` actor): the `type: Document`,
+ *  the `id` that ends in `diataxis` and the `genre: reference` it once gave
+ *  the map. A header a person wrote is never touched. Returns null when
+ *  there is nothing to take out. */
+export function dropConceptKeys(doc: string): string | null {
+  const end = doc.indexOf("\n---", 4);
+  if (!hasFrontmatter(doc) || end === -1) return null;
+  const fm = doc.slice(0, end);
+  if (!/^generated:\r?\n[ \t]+by:[ \t]*ktl-registrar\//m.test(fm)) return null;
+  const next = fm.replace(/^(type:[ \t]*Document|id:[ \t]*\S*diataxis|genre:[ \t]*reference)[ \t]*\r?\n/gm, "");
+  return next === fm ? null : next + doc.slice(end);
 }
 
 function hasFrontmatter(doc: string): boolean {
@@ -173,9 +181,10 @@ export function refreshGeneratedAt(doc: string, at: string): string | null {
 }
 
 /** Update a note's managed Diátaxis map block. Returns the new document, or null
- *  when it already matches. With a `header`, a map that still has no frontmatter
- *  (one an older version wrote) gains one, and a changed block also refreshes
- *  the plugin-written `generated.at` stamp - never a human-written one. */
+ *  when it already matches. With a `header`, a map that has no frontmatter
+ *  gains one, a map this plugin wrote as a `Document` loses the keys of a
+ *  concept, and a changed block also refreshes the plugin-written
+ *  `generated.at` stamp - never a human-written one. */
 export function applyDiataxisBlock(doc: string, entries: DiataxisEntry[], header?: DiataxisHeader): string | null {
   const spliced = spliceBlock(doc, DIATAXIS_START, DIATAXIS_END, buildDiataxisBlock(entries));
   let out = spliced ?? doc;
@@ -184,8 +193,13 @@ export function applyDiataxisBlock(doc: string, entries: DiataxisEntry[], header
     if (!hasFrontmatter(out)) {
       out = diataxisFrontmatter(header) + out;
       changed = true;
-    } else if (changed) {
-      out = refreshGeneratedAt(out, header.generatedAt) ?? out;
+    } else {
+      const plain = dropConceptKeys(out);
+      if (plain !== null) {
+        out = plain;
+        changed = true;
+      }
+      if (changed) out = refreshGeneratedAt(out, header.generatedAt) ?? out;
     }
   }
   return changed ? out : null;
