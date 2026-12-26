@@ -6,6 +6,8 @@ No version below has been published as a GitHub release yet, so entries describe
 
 ## [Unreleased]
 
+## [1.8.11] - 2026-12-26
+
 ### Fixed
 
 - **The shell lint runs the runner image's shellcheck instead of downloading one.**
@@ -17,7 +19,7 @@ No version below has been published as a GitHub release yet, so entries describe
 
 ### Changed
 
-- **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.73.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.71.0...v0.73.0), which mends the failing daily sync and brings the new website style.**
+- **The Diátaxis map carries no `type`, so lokf and OKF 0.3 read it as no concept and leave it out of the graph; a map this plugin wrote as a `Document` loses `type`, `id` and `genre` on its next refresh.**
 
 ## [1.8.10] - 2026-11-19
 

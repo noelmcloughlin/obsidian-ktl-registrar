@@ -65,13 +65,14 @@ import {
   applyDiataxisBlock,
   newDiataxisNote,
   diataxisFrontmatter,
+  dropConceptKeys,
   refreshGeneratedAt,
   type DiataxisHeader,
 } from "../src/affordances";
 import { FIELD_ORDER, LOKF_FIELD_DOCS, resolveFieldDocs } from "../src/fields";
 import lokfVocab from "../src/lokf-vocab.json";
 
-const TEST_HEADER: DiataxisHeader = { id: "https://acme.example/knowledge/diataxis", generatedBy: "ktl-registrar/0.0.0-test", generatedAt: "2026-09-12T15:00:00Z" };
+const TEST_HEADER: DiataxisHeader = { generatedBy: "ktl-registrar/0.0.0-test", generatedAt: "2026-09-12T15:00:00Z" };
 let failures = 0;
 
 function expect(name: string, condition: boolean, detail: string): boolean {
@@ -1464,28 +1465,38 @@ section("implicit bundle roots: the vault says what it is; a workshop with no ex
   expect("the convention's name is the one ktl-sidecar lays down", VISIBLE_BUNDLE_FOLDER === "knowledge_bundle", VISIBLE_BUNDLE_FOLDER);
 });
 
-section("Diátaxis map is a record the registrar accepts: Document header, minted id, plugin provenance", () => {
+section("Diátaxis map is no concept: a header with no type, and plugin provenance", () => {
   const entries = [{ genre: "how-to", linktext: "services/example-service-a" }];
   const fresh = newDiataxisNote(entries, TEST_HEADER);
-  expect("starts with frontmatter", fresh.startsWith("---\ntype: Document\n"), fresh.slice(0, 40));
-  expect("carries the minted id", fresh.includes("\nid: https://acme.example/knowledge/diataxis\n"), fresh);
-  expect("carries genre: reference", fresh.includes("\ngenre: reference\n"), fresh);
+  expect("starts with frontmatter", fresh.startsWith("---\ntitle: Diátaxis map\n"), fresh.slice(0, 40));
+  expect("carries no type, id or genre, the keys of a concept", !/^(type|id|genre):/m.test(fresh), fresh);
   expect("generated.by is the plugin as an OKF §7 producer actor", fresh.includes("\ngenerated:\n  by: ktl-registrar/0.0.0-test\n  at: \"2026-09-12T15:00:00Z\"\n---\n"), fresh);
   expect("title heading follows the frontmatter", fresh.includes("---\n# Diátaxis map\n\n<!-- lokf:diataxis -->"), fresh);
   const fm = parse(fresh).data;
-  expect("the frontmatter parses back with type Document", fm["type"] === "Document" && typeof fm["generated"] === "object", JSON.stringify(fm));
-  expect("without a base_iri the id line is simply omitted", !newDiataxisNote(entries, { ...TEST_HEADER, id: null }).includes("\nid:"), "id line present");
+  expect("the frontmatter parses back with no type", fm["type"] === undefined && typeof fm["generated"] === "object", JSON.stringify(fm));
   expect("frontmatter alone ends with the closing fence", diataxisFrontmatter(TEST_HEADER).endsWith("---\n"), diataxisFrontmatter(TEST_HEADER).slice(-10));
 
   // An older, headerless map gains the header on its next refresh - even when
   // the block itself is already current.
   const legacy = `# Diátaxis map\n\n${buildDiataxisBlock(entries)}\n`;
   const upgraded = applyDiataxisBlock(legacy, entries, TEST_HEADER);
-  expect("a headerless map gains the header", upgraded !== null && upgraded.startsWith("---\ntype: Document\n") && upgraded.includes("# Diátaxis map"), String(upgraded).slice(0, 80));
+  expect("a headerless map gains the header", upgraded !== null && upgraded.startsWith("---\ntitle: Diátaxis map\n") && upgraded.includes("# Diátaxis map"), String(upgraded).slice(0, 80));
   expect("a second pass is a no-op", applyDiataxisBlock(upgraded!, entries, TEST_HEADER) === null, "expected null");
 
   // A changed block refreshes the plugin-written stamp; a human-written one is left alone.
   const later = { ...TEST_HEADER, generatedAt: "2026-10-01T09:00:00Z" };
+
+  // A map this plugin wrote as a Document loses the keys of a concept on its
+  // next refresh, even when the block is current. A person's header is kept.
+  const asDocument = fresh.replace("---\ntitle:", "---\ntype: Document\nid: https://acme.example/knowledge/diataxis\ntitle:").replace("\ngenerated:", "\ngenre: reference\ngenerated:");
+  const plain = applyDiataxisBlock(asDocument, entries, later);
+  expect("a map written as a Document loses type, id and genre", plain !== null && !/^(type|id|genre):/m.test(plain) && plain.includes("\ntitle: Diátaxis map\n"), String(plain).slice(0, 200));
+  expect("...and takes a new stamp", plain !== null && plain.includes('at: "2026-10-01T09:00:00Z"'), String(plain).slice(0, 300));
+  expect("a second pass is a no-op", applyDiataxisBlock(plain!, entries, later) === null, "expected null");
+  expect("a CRLF map loses the keys too", (dropConceptKeys(asDocument.replace(/\n/g, "\r\n")) ?? "type:").match(/^(type|id|genre):/m) === null, "keys left");
+  const byPerson = asDocument.replace("by: ktl-registrar/0.0.0-test", "by: human:ada");
+  expect("a header a person wrote keeps its type", applyDiataxisBlock(byPerson, entries, later) === null && dropConceptKeys(byPerson) === null, "expected no change");
+  expect("a type in the body is left alone", dropConceptKeys(`${fresh}\ntype: Document\n`) === null, "expected null");
   const changed = applyDiataxisBlock(fresh, [...entries, { genre: "reference", linktext: "glossary/term" }], later);
   expect("a changed block refreshes generated.at", changed !== null && changed.includes('at: "2026-10-01T09:00:00Z"') && !changed.includes("2026-09-12T15:00:00Z"), String(changed));
   const human = fresh.replace("by: ktl-registrar/0.0.0-test", "by: human:ada");

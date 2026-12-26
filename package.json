@@ -1,6 +1,6 @@
 {
   "name": "@noelmcloughlin/ktl-registrar",
-  "version": "1.8.10",
+  "version": "1.8.11",
   "description": "Catch broken note links, missing properties and invalid note types in your frontmatter as you write, so the vault stays a well-formed knowledge graph. The registrar role for Linked Open Knowledge Format (LOKF), a semantic profile of OKF.",
   "main": "main.js",
   "type": "module",
@@ -37,7 +37,7 @@
     "eslint-plugin-obsidianmd": "^0.6.0",
     "globals": "^17.15.0",
     "jiti": "^2.6.1",
-    "js-yaml": "^5.6.0",
+    "js-yaml": "^5.6.1",
     "obsidian": "latest",
     "tsx": "^4.23.16",
     "typescript": "^5.8.3"
