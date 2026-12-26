@@ -22,7 +22,6 @@ import {
   applyFieldAliases,
   applySeverityOverrides,
   VISIBLE_BUNDLE_FOLDER,
-  mintExpectedId,
 } from "./validator";
 import {
   KtlRegistrarView,
@@ -1107,12 +1106,9 @@ export default class KtlRegistrarPlugin extends Plugin {
       const genre = typeof raw === "string" ? raw.trim() : "";
       if (genre) entries.push({ genre, linktext: this.app.metadataCache.fileToLinktext(f, mapPath) });
     }
-    // The map lives inside the bundle, so it must be a record the registrar
-    // accepts (`lokf validate` aborts a run on a note with no frontmatter): a
-    // Document with a minted id and this plugin as its `generated` actor.
-    const baseIri = await this.findBaseIriFor(root);
+    // The map lives inside the bundle and is not a concept: its frontmatter
+    // has no `type`, and names this plugin as its `generated` actor.
     const header: DiataxisHeader = {
-      id: baseIri ? mintExpectedId("diataxis.md", baseIri) : null,
       generatedBy: `ktl-registrar/${this.manifest.version}`,
       generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
     };
