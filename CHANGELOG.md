@@ -6,6 +6,8 @@ No version below has been published as a GitHub release yet, so entries describe
 
 ## [Unreleased]
 
+## [1.8.11] - 2026-12-26
+
 ### Fixed
 
 - **The shell lint runs the runner image's shellcheck instead of downloading one.**
