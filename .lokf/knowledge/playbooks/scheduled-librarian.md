@@ -2,7 +2,7 @@
 type: Playbook
 id: https://w3id.org/ktl/registrar/knowledge/playbooks/scheduled-librarian
 title: Scheduled Librarian
-description: "The knowledge-librarian.yaml workflow: four jobs split by privilege, so the agent proposes bundle changes as a patch under a read-only token, a separate read-only job applies and validates that patch on a runner the agent never shared, and only a job that runs no agent pushes the branch and opens the review pull request; how it is switched on, when a scheduled week runs no agent, and the checks apply and publish make."
+description: "The knowledge-librarian.yaml workflow: six jobs split by privilege, so the agent proposes bundle changes as a patch under a read-only token, a separate read-only job applies and validates that patch on a runner the agent never shared, a job that runs no agent pushes the branch and opens the review pull request, and two more read-only and single-purpose jobs write and commit a run record to its own branch; how it is switched on, when a scheduled week runs no agent, and the checks apply and publish make."
 resource: .github/workflows/knowledge-librarian.yaml
 dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
@@ -10,7 +10,7 @@ relatedTo:
   - https://w3id.org/ktl/registrar/knowledge/playbooks/knowledge-registrar-gate
 generated:
   by: process:ktl-librarian
-  at: "2026-12-07T16:57:28Z"
+  at: "2026-12-29T13:44:21Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -26,7 +26,7 @@ sources:
 
 `.github/workflows/knowledge-librarian.yaml` runs the `ktl-librarian` skill on a schedule (Mondays 05:00 UTC) and on demand, to keep `.lokf/knowledge/` in step with the repository. It opens a review pull request with whatever changed. It never pushes to the default branch and never auto-merges, opens no pull request when nothing changed, and is inert until the `KNOWLEDGE_LIBRARIAN_ENABLED` repository variable is `true`. It is a copy of the `ktl-sidecar` template. The skill itself is installed fresh on every run, with `ktl skills install --dest .agents/skills --skill ktl-librarian`, from the `ktl` package that `.lokf/pyproject.toml` pins and `.lokf/uv.lock` holds by hash; the install step fails the run when the pin is missing or the lock holds no `ktl` command.
 
-# Four jobs, split by privilege
+# Six jobs, split by privilege
 
 - `earlier` reads the pull requests this workflow opened before, under a token that can read pull requests and nothing else, and runs no agent. A scheduled run opens no second pull request while one is still open, and does not propose again what a person declined by closing one without merging, until the source moves or a reader asks again. A run a person starts does neither.
 
@@ -34,7 +34,11 @@ sources:
 
 - `apply`, on a runner the agent never shared, applies that file fresh with the default branch's own pen and toolkit, runs `lokf validate --check-refs` and `knowledge-conventions.sh --strict`, and packages the resulting bundle diff as the `librarian-bundle-patch` artifact for `publish`.
 
-- `publish` runs no agent code and is the only job that holds `contents: write` and `pull-requests: write`. It applies that patch to a clean checkout of its own, pushes the branch and opens the pull request.
+- `publish` runs no agent code and is the only job that opens the pull request, holding `pull-requests: write`. It applies that patch to a clean checkout of its own, pushes the branch and opens the pull request.
+
+- `record` reads the other four jobs' own outputs (whether the agent ran, what it found, what each check decided, the pull request `publish` opened) and writes one run record for this run under `.lokf/runs/`, with a read-only token and no agent.
+
+- `keep` holds `contents: write`, scoped to committing that one run record, under the name `knowledge-runs.py` gives it, to the `knowledge-run-records` branch alone; it checks out nothing, runs no repository code, and never touches the default branch or `.lokf/knowledge/`.
 
 # When the agent runs
 

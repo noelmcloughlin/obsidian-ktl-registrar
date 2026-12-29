@@ -8,7 +8,7 @@ dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/obsidian-plugin-guidelines
 generated:
   by: process:ktl-librarian
-  at: "2026-12-07T16:57:28Z"
+  at: "2026-12-29T13:44:21Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-11-09T13:38:39Z"
@@ -31,7 +31,7 @@ It runs on a push to `main`, on every pull request against any branch, on a Mond
 
 - `lint-workflows` runs `actionlint` over the workflows, with `-ignore copilot-requests` because actionlint 1.7.12 predates the `copilot-requests` scope that `knowledge-librarian.yaml` requests. A second step fails the job when any `uses:` line is not pinned to a 40-character commit SHA or an image digest, since actionlint checks syntax and not pinning.
 
-- `validate-markdown` runs `markdownlint-cli2` with `.markdownlint-cli2.jsonc`, then `lychee` link checking, then `codespell`, over every `**/*.md` file.
+- `validate-markdown` runs `markdownlint-cli2` with `.markdownlint-cli2.jsonc`, then `lychee` link checking twice, a minute apart, so one timeout or `429` does not fail the job; a link that still fails both passes only fails the job when it is not a `raw.githubusercontent.com` `503`, which becomes a warning instead. Last it runs `codespell`, over every `**/*.md` file.
 
 # Markdown rules
 
@@ -48,4 +48,4 @@ It runs on a push to `main`, on every pull request against any branch, on a Mond
 
 # Dependabot
 
-`.github/dependabot.yml` opens weekly updates for three ecosystems, plus a fourth, monthly update for the release job's own npm tooling under `.release/`. `github-actions` bumps the pinned SHAs in every workflow, grouped into one pull request so CodeQL's actions move together, since actionlint catches syntax drift and not staleness. `npm` groups the plugin's devDependencies into one pull request, because none of them is bundled into `main.js`, and holds back major bumps of `typescript`, `eslint` and `@eslint/js`. `uv` updates the `.lokf/` sidecar's `lokf` toolkit separately, because a major bump there can need concept frontmatter changes. The fourth, `release-tools`, updates `.release/package-lock.json`, kept outside `.github/` so Dependabot's main run touches only workflows.
+`.github/dependabot.yml` opens weekly updates for three ecosystems, plus a fourth, monthly update for the release job's own npm tooling under `.release/`. `github-actions` bumps the pinned SHAs in every workflow, grouped into one pull request so CodeQL's actions move together, since actionlint catches syntax drift and not staleness. `npm` groups the plugin's devDependencies into one pull request, because none of them is bundled into `main.js`, and holds back major bumps of `typescript`, `eslint` and `@eslint/js`. `uv` updates the `.lokf/` sidecar's `lokf` toolkit separately, because a major bump there can need concept frontmatter changes, and this block now ignores the `ktl` pin, which moves only through `knowledge-sync.yaml`'s own pull request. The fourth, `release-tools`, updates `.release/package-lock.json`, kept outside `.github/` so Dependabot's main run touches only workflows.

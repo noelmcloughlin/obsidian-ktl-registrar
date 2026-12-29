@@ -16,7 +16,7 @@ dependsOn:
   - https://w3id.org/ktl/registrar/knowledge/references/lokf-toolkit
 generated:
   by: process:ktl-librarian
-  at: "2026-12-07T16:57:28Z"
+  at: "2026-12-29T13:44:21Z"
 status: draft
 verified:
   - by: process:ktl-librarian
@@ -27,11 +27,11 @@ verified:
 
 `.github/workflows/knowledge-registrar.yaml` is the registrar's job in CI: it keeps the bundle's records well-formed and their provenance straight, and never judges whether a claim is true. It is a copy of the `ktl-sidecar` template in knowledge-trust-ladder, and `SECURITY.md` lists it as the template's jobs unchanged. The guard design is documented once, in the skills repository's [threat model](https://w3id.org/ktl/docs/threat-model/#human-attribution-human-is-a-claim-not-a-credential).
 
-The workflow runs on a pull request that touches `.lokf/**`, `knowledge_bundle/**` or the workflow itself, on a Monday 06:00 UTC schedule, and on demand. It sets `permissions: {}` at the top, and none of its three jobs can write to the repository, keeps a credential on disk, or runs an LLM or agent.
+The workflow runs on a pull request that touches `.lokf/**`, `knowledge_bundle/**` or the workflow itself, on a Monday 06:17 UTC schedule, and on demand. It sets `permissions: {}` at the top, and none of its three jobs can write to the repository, keeps a credential on disk, or runs an LLM or agent.
 
 # validate: "Validate the LOKF bundle"
 
-The job runs `uv sync --locked` in `.lokf/`, so it installs exactly what `.lokf/uv.lock` names and fails when the lock is missing or behind `pyproject.toml`. It then runs the justfile's `lokf-check-refs` recipe: since `.lokf/uv.lock` pins `rust-just`, the step runs it with `uv run --locked just`, the same copy the earlier `uv sync --locked` installed, and falls back to `uvx --from rust-just==1.47.0 just` on a host whose lock does not pin it. That recipe runs `lokf validate --check-refs --check-excerpts`, plus `--shacl` when `.lokf/uv.lock` holds `pyshacl` (lokf's shacl extra): it validates against the schema, resolves every typed-relation target in the bundle's own namespace, matches each local `sources[].excerpt` against its file, and, where the extra is installed, checks the projected graph against LOKF's SHACL shapes. It passes the domain vocabulary when the justfile's `schema` line names one, and prints a warning instead of failing when `pyshacl` is absent. Last, the job runs `bash scripts/knowledge-conventions.sh knowledge` for the conventions `lokf validate` cannot see, because the toolkit reads a body as an opaque string and never opens `log.md`. On a pull request the script also gets `--since` the merge base, so its rule 14 reads each commit.
+The job runs `uv sync --locked` in `.lokf/`, so it installs exactly what `.lokf/uv.lock` names and fails when the lock is missing or behind `pyproject.toml`. It then runs the justfile's `lokf-check-refs` recipe: since `.lokf/uv.lock` pins `rust-just`, the step runs it with `uv run --locked just`, the same copy the earlier `uv sync --locked` installed, and falls back to `uvx --from rust-just==1.47.0 just` on a host whose lock does not pin it. That recipe runs `lokf validate --check-refs --check-excerpts --check-ids`, plus `--shacl` when `.lokf/uv.lock` holds `pyshacl` (lokf's shacl extra): it validates against the schema, resolves every typed-relation target in the bundle's own namespace, matches each local `sources[].excerpt` against its file, fails when two files declare the same IRI, and, where the extra is installed, checks the projected graph against LOKF's SHACL shapes. It passes the domain vocabulary when the justfile's `schema` line names one, and prints a warning instead of failing when `pyshacl` is absent. Last, the job runs `bash scripts/knowledge-conventions.sh knowledge --strict` for the conventions `lokf validate` cannot see, because the toolkit reads a body as an opaque string and never opens `log.md`. On a pull request the script also gets `--since` the merge base and `--head` the pull request's own commit, so its rule 14 reads each commit. It then checks any run record under `runs/` against `schema/run-record.yaml` with `scripts/knowledge-runs.py check`.
 
 # provenance: "Check new human confirmations"
 

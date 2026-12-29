@@ -6,7 +6,7 @@ description: Every KTL Registrar command with its id and name, what the status-b
 resource: docs/using.md
 generated:
   by: process:ktl-librarian
-  at: "2026-12-07T16:57:28Z"
+  at: "2026-12-29T13:44:21Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-10-16T23:45:55Z"
@@ -14,6 +14,8 @@ sources:
   - resource: docs/using.md
   - resource: src/main.ts
 status: draft
+references:
+  - https://w3id.org/ktl/registrar/knowledge/glossary/diataxis-genre
 ---
 
 # Commands
