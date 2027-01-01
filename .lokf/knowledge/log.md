@@ -1,5 +1,17 @@
 # Change Log
 
+## 2026-12-29
+
+* **Changed**: Contributing now names `lychee.toml`'s limited role and the focused-pull-request rule `CONTRIBUTING.md` added, and gains `relatedTo` links to Quality Gates, Releasing and Obsidian Plugin Guidelines, the playbooks and the reference its own checklist already names by file (`.github/dependabot.yml`, `CONTRIBUTING.md`'s own release section, `eslint-plugin-obsidianmd`).
+* **Changed**: Quality Gates now says `lychee` runs twice, a minute apart, and only fails the job on a link that is not a `raw.githubusercontent.com` 503; and that Dependabot's `uv` block now ignores the `ktl` pin, which `knowledge-sync.yaml` alone moves.
+* **Changed**: Knowledge registrar gate now gives the schedule's real time (06:17 UTC), says `lokf-check-refs` also runs `--check-ids`, and that `validate` runs the conventions script with `--strict` and, on a pull request, `--head`, then checks any run record under `runs/`.
+* **Rewrite**: Scheduled librarian now describes six jobs, not four: `record`, read-only and agent-free, writes one run record from the other jobs' own outputs, and `keep`, the second job that holds `contents: write`, commits that record straight to the `knowledge-run-records` branch alone. `publish` is now described as the only job that opens the pull request, not the only one that holds `contents: write`.
+* **Changed**: LOKF Toolkit gives the `lokf[build,shacl]>=0.12.0` floor `pyproject.toml` now declares, its fallback schema source at the commit tagged v0.12.0 (matching the raised floor), the two justfile recipes (`lokf-check-runs`, `lokf-link`) that touch no `lokf` command, and that the website's build now calls `lokf export` directly rather than through the retired `lokf-export.py` wrapper.
+* **Changed**: Knowledge Website says `prepare.sh` now calls `lokf export` directly, since the `lokf-export.py` wrapper it used to run through is no longer invoked, and that any `exhibit.json` also triggers the workflow.
+* **Extended**: Knowledge sources' rest-of-website row now names `scripts/data-db.py`, `scripts/exhibit.py` and `scripts/lokf-export.py`, which the coverage sweep found in neither the gap list nor the left-out-on-purpose list.
+* **Changed**: Commands and Settings gains a `references` link to the Diátaxis genre glossary term, which its own body already names as what the Diátaxis map groups concepts by.
+* **Changed**: Report View now names the progress-bar methods `src/report-view.ts` actually exports, `showProgress`, `setProgress` and `hideProgress`; it had named a `clearProgress` the file has never had.
+
 ## 2026-12-07
 
 * **Changed**: No telemetry's README quote now matches `README.md`'s current wording, which leads with 'no configuration.'

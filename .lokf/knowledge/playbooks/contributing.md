@@ -6,7 +6,7 @@ description: "How to set up KTL Registrar for development, how src/ splits into 
 resource: CONTRIBUTING.md
 generated:
   by: process:ktl-librarian
-  at: "2026-12-07T16:57:28Z"
+  at: "2026-12-29T13:44:21Z"
 verified:
   - by: process:ktl-librarian
     at: "2026-11-09T13:38:39Z"
@@ -25,6 +25,10 @@ status: draft
 references:
   - https://w3id.org/ktl/registrar/knowledge/policies/code-of-conduct
   - https://w3id.org/ktl/registrar/knowledge/policies/ai-covenant
+relatedTo:
+  - https://w3id.org/ktl/registrar/knowledge/playbooks/quality-gates
+  - https://w3id.org/ktl/registrar/knowledge/playbooks/releasing
+  - https://w3id.org/ktl/registrar/knowledge/references/obsidian-plugin-guidelines
 ---
 
 # Overview
@@ -56,6 +60,8 @@ This repository's own `.lokf/` bundle is maintained with knowledge-trust-ladder,
 
 - Make a link into a sibling repository resolve on that repository's `main` first, since the link check follows it.
 
+- `lychee.toml`'s exclusions are only for a link permanently outside the project's control, never a substitute for landing the upstream content first.
+
 - Add a line or two under `## [Unreleased]` in `CHANGELOG.md` when the change alters plugin behaviour. The release pipeline refuses an empty section.
 
 - Regenerate `src/lokf-vocab.json` with `npm run build-vocab` only when bumping the sidecar's pinned `lokf`. It is built from the schema that `lokf` includes (`.lokf/uv.lock`, which needs `uv`) and kept identical to KTL Curator's.
@@ -63,6 +69,8 @@ This repository's own `.lokf/` bundle is maintained with knowledge-trust-ladder,
 - The ktl pin and the sidecar copies move together: each day `knowledge-sync.yaml` opens one pull request that moves the `ktl==` pin in `.lokf/pyproject.toml` to the newest release and copies every template that release lists over the copy here. To move sooner, run `.lokf/scripts/knowledge-sync.sh --pr <tag>`. Never move the pin alone: the install step installs nothing when the two disagree.
 
 - Give the pull request title a releasing type (`feat:`, `fix:`, `security:`) when the commits would release, because a squash merge takes its subject from the title and the `plan` job refuses a mismatch.
+
+- Keep each pull request focused, and say what changed and why; the pull request template's checklist is the short form of this list.
 
 Dependabot bumps the pinned action SHAs and the npm devDependencies, and skips major bumps of `typescript`, `eslint` and `@eslint/js` until `eslint-plugin-obsidianmd` supports them.
 
